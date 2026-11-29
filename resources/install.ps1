@@ -34,10 +34,15 @@ try {
     New-Item -ItemType Directory -Force -Path $directory | Out-Null
     Move-Item -Force (Join-Path $temporary 'portly.exe') (Join-Path $directory 'portly.exe')
     Write-Output "Installed portly $version in $directory"
-    if (($env:PATH -split ';') -notcontains $directory) {
-        Write-Output "$directory is not on your PATH. Add it, then open a new terminal:"
-        Write-Output "  [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ';$directory', 'User')"
+    $directory = (Get-Item -LiteralPath $directory).FullName
+    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    if (($userPath -split ';') -notcontains $directory) {
+        [Environment]::SetEnvironmentVariable('Path', ((@($userPath, $directory) | Where-Object { $_ }) -join ';'), 'User')
     }
+    if (($env:Path -split ';') -notcontains $directory) {
+        $env:Path += ";$directory"
+    }
+    Write-Output 'Run portly in this PowerShell session or a newly opened terminal.'
 } finally {
     Remove-Item -Recurse -Force $temporary
 }

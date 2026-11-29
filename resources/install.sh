@@ -66,15 +66,43 @@ fi
 mkdir -p "$directory"
 mv "$temporary/$binary" "$directory/$binary"
 echo "Installed portly $version in $directory"
-case ":$PATH:" in
-  *":$directory:"*) ;;
-  *)
-    case ${SHELL:-} in
-      */zsh) profile="$HOME/.zshrc" ;;
-      */bash) profile="$HOME/.bashrc" ;;
-      *) profile="$HOME/.profile" ;;
-    esac
-    echo "$directory is not on your PATH. Add it, then open a new terminal:"
-    echo "  echo 'export PATH=\"$directory:\$PATH\"' >> $profile"
+if [ "$os" = linux ]; then
+  case ":$PATH:" in
+    *":$directory:"*) ;;
+    *)
+      case ${SHELL:-} in
+        */zsh) profile="$HOME/.zshrc" ;;
+        */bash) profile="$HOME/.bashrc" ;;
+        *) profile="$HOME/.profile" ;;
+      esac
+      echo "$directory is not on your PATH. Add it, then open a new terminal:"
+      echo "  echo 'export PATH=\"$directory:\$PATH\"' >> $profile"
+      ;;
+  esac
+  exit 0
+fi
+# A piped installer cannot change its parent shell's PATH.
+directory=$(cd "$directory" && pwd -P)
+case ":$PATH:" in *":$directory:"*) exit 0 ;; esac
+case ${SHELL:-} in
+  */zsh) profile="${ZDOTDIR:-$HOME}/.zshrc" ;;
+  */bash)
+    profile="$HOME/.bash_profile"
+    for candidate in .bash_profile .bash_login .profile; do
+      if [ -f "$HOME/$candidate" ]; then profile="$HOME/$candidate"; break; fi
+    done
     ;;
+  *) profile="$HOME/.profile" ;;
+esac
+# Quote the literal directory for shell startup files, including apostrophes.
+quoted=$(printf '%s' "$directory" | sed "s/'/'\\\\''/g")
+line="export PATH='$quoted':\$PATH"
+case ${SHELL:-/bin/bash} in
+  */bash | */zsh | */sh)
+    if ! grep -Fqx -- "$line" "$profile" 2>/dev/null; then
+      printf '\n%s\n' "$line" >> "$profile"
+    fi
+    printf 'Open a new login terminal, or run this now:\n  %s\n' "$line"
+    ;;
+  *) printf 'Add %s to PATH in your shell configuration.\n' "$directory" ;;
 esac

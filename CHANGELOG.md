@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4 (2026-11-29)
+
+- Make the installed command discoverable in macOS and Git Bash login shells and in Windows PowerShell and cmd.
+
 ## 0.8.3 (2026-11-27)
 
 - Same program as 0.8.2. The release check for the Windows cmd install command is fixed.
