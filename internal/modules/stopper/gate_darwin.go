@@ -1,4 +1,4 @@
 package stopper
 
-// platformGates stays closed until the macOS evidence gate has passed.
-func platformGates() gates { return gates{graceful: true} }
+// platformGates permits single-owner native process stops.
+func platformGates() gates { return gates{native: true, graceful: true} }
