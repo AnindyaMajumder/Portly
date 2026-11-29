@@ -1,0 +1,21 @@
+name: Native stop
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  stop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+      - run: go build -o portly-native.exe ./cmd/portly
+      - run: python3 tests/native-stop.py ./portly-native.exe

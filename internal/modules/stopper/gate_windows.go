@@ -1,4 +1,4 @@
 package stopper
 
-// platformGates stays closed, and Windows has no graceful method.
-func platformGates() gates { return gates{} }
+// platformGates permits single-owner native process stops.
+func platformGates() gates { return gates{native: true} }
