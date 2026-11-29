@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | Implemented. The Linux evidence gate is open. macOS and Windows gates are closed, so stopping is refused there. |
+| Status | Implemented. Linux amd64 and arm64 support native and Docker stops. macOS and Windows support single-owner native stops. |
 | Language | Go 1.27.4, no cgo |
 | Style | Modular monolith, one static binary |
 
-Statements marked **[to verify]** come from documentation or source reading and have not been run on that platform yet. That covers all macOS and Windows behaviour. Section 16 lists the tests each platform must pass before stopping is enabled there.
+Statements marked **[to verify]** come from documentation or source reading and have not been run on that platform yet. Section 16 lists the tests each platform must pass before stopping is enabled there.
 
 ## 1. Purpose
 
@@ -291,7 +291,7 @@ Platform facts that shape the design:
 - **Linux:** kernel addresses are hex in host byte order, so parsing must follow the CPU's endianness. The creator's user ID is visible even when the PID is not.
 - **Linux as root:** the Docker daemon and docker-proxy can share one socket. On systemd socket activation, PID 1 shares the socket with the service. Both must lead to the correct answer or a refusal.
 - **Linux inside a container:** processes sharing Portly's own container ID are native, not containers.
-- **macOS:** lsof hides other users' sockets, so results are cross-checked with `netstat`. Sockets only `netstat` sees are shown as permission denied. The cross-check supports discovery and is not proof that every holder was found. If it fails, stop is refused. macOS has full discovery and limited stopping. **[to verify]**
+- **macOS:** lsof hides other users' sockets, so results are cross-checked with `netstat`. Sockets only `netstat` sees are shown as permission denied. The cross-check supports discovery and is not proof that every holder was found. If it fails, stop is refused. macOS has full discovery and limited stopping.
 - **Windows:** the table keeps the PID that bound the socket even after it exits. Only the `OWNER_MODULE` tables carry the bind time. An owner younger than its socket means the PID was reused, so the owner is unresolved. A missing or zero bind time also means unresolved. Parent PIDs get the same age check. **[to verify]**
 
 External programs run by absolute path, with separate arguments, a minimal environment and a deadline: `lsof`, `netstat`, `ps` and `launchctl` on macOS, `systemctl show` on Linux. `ps` is used for arguments because the kernel call behind gopsutil also returns the environment. Spaces inside arguments are lost there, so masking is weaker.
@@ -565,9 +565,9 @@ Go no longer supports 32-bit macOS or 32-bit ARM Windows. Binaries are static, s
 | Capability | Linux | macOS | Windows |
 |---|---|---|---|
 | List and inspect | Full | Full | Full, connected UDP not distinguishable |
-| Graceful stop, single owner | Yes, amd64 and arm64 | Yes, after its gate | No |
+| Graceful stop, single owner | Yes, amd64 and arm64 | Yes | No |
 | Graceful stop, family | Verified families | No | No |
-| Force kill | Yes, amd64 and arm64 | Yes, after its gate | Yes, after its gate |
+| Force kill | Yes, amd64 and arm64 | Yes | Yes |
 | Docker containers | Yes, amd64 and arm64 | After its gate | After its gate |
 | Podman containers | List only | List only | List only |
 
@@ -624,7 +624,7 @@ Required scenarios:
 
 ## 16. Evidence gates and resolved points
 
-Stopping is enabled on a platform only after its gate passes there. Until then stop is refused with `platform_unverified`, and listing still works. Linux on amd64 and arm64 has passed; other Linux processors only ran under emulation and stay closed.
+Stopping is enabled on a platform only after its gate passes there. Until then stop is refused with `platform_unverified`, and listing still works. Linux amd64 and arm64 passed the Linux gate. Native runners exercise single-owner stops and shared-socket refusals on macOS and Windows. Windows refuses binders with living descendants because a child can inherit the socket.
 
 | Gate | Must prove |
 |---|---|

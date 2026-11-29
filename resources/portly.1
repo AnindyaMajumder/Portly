@@ -34,7 +34,10 @@ shows exactly what would stop, asks, stops it gracefully and checks that the por
 A bare port means TCP. Use
 .IB port /udp
 to stop a UDP owner.
-Stopping is enabled only on platforms whose tests have passed: Linux on amd64 and arm64. Elsewhere it is refused.
+Linux amd64 and arm64 support native and Docker stops.
+macOS supports single-owner native stops. Windows requires
+.B \-\-force
+and a native owner with no child processes.
 .PP
 .B update
 checks GitHub for a newer release, asks, then downloads it, verifies its checksum and replaces the binary.

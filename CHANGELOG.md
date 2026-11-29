@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.5 (2026-11-29)
+
+- Enable single-owner native process stops on macOS and Windows. On Windows use `portly stop <port> --force`; processes with children are refused because a socket can be inherited.
+- Exercise TCP and UDP stops, shared-socket refusals and port release on native runners.
+
 ## 0.8.4 (2026-11-29)
 
 - Make the installed command discoverable in macOS and Git Bash login shells and in Windows PowerShell and cmd.
