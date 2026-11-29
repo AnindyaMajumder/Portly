@@ -15,6 +15,10 @@ func resolveNative(snapshot domain.Snapshot, result resolution, sockets []domain
 	if !ok {
 		return result.refuse(domain.CodeAmbiguous)
 	}
+	// Windows reports the binder even when its child inherited the socket.
+	if !gates.graceful && len(snapshot.Descendants(root.PID)) > 0 {
+		return result.refuse(domain.CodeAmbiguous)
+	}
 	target := domain.StopTarget{Kind: kind, Root: root.ProcessID, Suspended: root.Suspended, GracefulAvailable: gates.graceful}
 	for _, pid := range result.owners {
 		member := snapshot.Processes[pid]
