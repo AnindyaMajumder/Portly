@@ -583,6 +583,11 @@ func TestNoGracefulMethod(t *testing.T) {
 	if plan := decide(world(), request, windows); len(plan.Targets) != 1 || plan.Targets[0].GracefulAvailable {
 		t.Errorf("forced: %+v", plan)
 	}
+	snapshot := world()
+	add(&snapshot, developer(601, appPID))
+	if got := codeOf(decide(snapshot, request, windows)); got != domain.CodeAmbiguous {
+		t.Errorf("possible inherited socket: %q", got)
+	}
 }
 
 // TestPlanID changes with anything confirmed and ignores order and noise.
