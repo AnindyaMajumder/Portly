@@ -10,10 +10,13 @@ TARGETS := linux/386 linux/amd64 linux/arm linux/arm64 linux/riscv64 linux/ppc64
 export CGO_ENABLED ?= 0
 
 .DEFAULT_GOAL := help
-.PHONY: snapshot packages help build fmt vet vet-all arch test cover lint vuln fuzz e2e gate docker-test distro-test perf cycles cross check check-all
+.PHONY: snapshot packages help hooks build fmt vet vet-all arch test cover lint vuln fuzz e2e gate docker-test distro-test perf cycles cross check check-all
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "%-13s %s\n", $$1, $$2}'
+
+hooks: ## Use the repository's git hooks: commit subject check, make check before code commits
+	git config core.hooksPath .githooks
 
 build: ## Build bin/portly
 	go build -trimpath -ldflags '$(LDFLAGS)' -o bin/portly ./cmd/portly

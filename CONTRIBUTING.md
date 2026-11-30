@@ -7,11 +7,16 @@ You need Go 1.27.4 or later, `make`, and a C compiler such as gcc for the race d
 ```
 git clone https://github.com/AnindyaMajumder/Portly.git
 cd Portly
+make hooks        # commit subject check, make check before code commits
 make check        # format, vet for every OS, architecture rules, unit tests with -race, build
 bin/portly        # try it
 ```
 
 `make help` lists every target. Run one test with `go test ./internal/modules/stopper -run TestRefusals/shared_by_strangers -v`.
+
+## Working with a coding agent
+
+[AGENTS.md](AGENTS.md) holds the rules, safety invariants and commands for any agent or person. The playbooks in `.agents/skills/` cover security, architecture, platform code, output, verifying and releasing.
 
 ## Where code goes
 

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Before a commit: no personal tool files, and make check for code changes.
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if printf '%s\n' "$staged" | grep -Eq '^(CLAUDE\.md|\.claude/)'; then
+	echo "pre-commit: CLAUDE.md and .claude/ are personal, unstage them with git restore --staged." >&2
+	exit 1
+fi
+if printf '%s\n' "$staged" | grep -Eq '(\.go|^go\.mod|^go\.sum|^Makefile)$'; then
+	echo "pre-commit: code changed, running make check" >&2
+	make check || { echo "pre-commit: make check failed, fix it before committing." >&2; exit 1; }
+fi

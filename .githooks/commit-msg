@@ -1,0 +1,15 @@
+#!/bin/sh
+# Commit message: one conventional subject line, no body, no trailers.
+message=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' -e '/^[[:space:]]*$/d' "$1")
+lines=$(printf '%s\n' "$message" | grep -c .)
+types='feat|fix|docs|test|refactor|perf|build|ci|chore'
+
+if [ "$lines" -ne 1 ]; then
+	echo "commit-msg: use a subject line only, no body or trailers (AGENTS.md, Git)." >&2
+	exit 1
+fi
+if ! printf '%s\n' "$message" | grep -Eq "^($types): [a-z0-9].{0,70}$"; then
+	echo "commit-msg: subject must look like 'feat: add port ranges'," >&2
+	echo "  type one of $types, lower-case start, at most 80 characters." >&2
+	exit 1
+fi
