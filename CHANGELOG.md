@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.6 (2026-11-30)
+
+- `portly update` says that only pre-releases are published and that it works from 1.0.0, instead of claiming no release exists. Run the newer install command to update until then.
+
 ## 0.8.5 (2026-11-29)
 
 - Enable single-owner native process stops on macOS and Windows. On Windows use `portly stop <port> --force`; processes with children are refused because a socket can be inherited.
