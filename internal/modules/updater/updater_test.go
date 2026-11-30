@@ -261,10 +261,10 @@ func FuzzDownloads(f *testing.F) {
 	})
 }
 
-// TestNoReleaseYet says so instead of blaming the connection.
+// TestNoReleaseYet names the pre-releases instead of blaming the connection.
 func TestNoReleaseYet(t *testing.T) {
 	_, err := release{latest: "https://github.com/AnindyaMajumder/Portly/releases"}.serve(t).Latest(t.Context())
-	if err == nil || !strings.Contains(err.Error(), "No release has been published yet") {
+	if err == nil || !strings.Contains(err.Error(), "Only pre-releases are published") {
 		t.Errorf("got %v", err)
 	}
 	_, err = goodRelease(t).serve(t).download(t.Context(), "0.9.1", "missing.zip", 10)

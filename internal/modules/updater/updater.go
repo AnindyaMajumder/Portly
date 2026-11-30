@@ -103,7 +103,9 @@ func (u *Updater) Latest(ctx context.Context) (string, error) {
 		return match[1], nil
 	}
 	if strings.HasSuffix(location, "/releases") {
-		return "", domain.NewError(domain.CodeUpdateUnavailable, "No release has been published yet", "See "+repository+"/releases")
+		return "", domain.NewError(domain.CodeUpdateUnavailable,
+			"Only pre-releases are published, and portly update works from 1.0.0",
+			"Run the install command of the newer version from "+repository+"/releases")
 	}
 	return "", domain.NewError(domain.CodeUpdateUnavailable, "Could not find the latest release", "Try again later, or see "+repository+"/releases")
 }

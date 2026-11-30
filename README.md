@@ -70,7 +70,7 @@ curl -fsSL https://github.com/AnindyaMajumder/Portly/releases/download/v0.8.5/in
 
 Until 1.0.0, update by running the install command of the newer version from the [releases page](https://github.com/AnindyaMajumder/Portly/releases). It replaces the old binary.
 
-`portly update` only sees releases that are not pre-releases, so it starts working with 1.0.0. Until then it answers "No release has been published yet" and changes nothing.
+`portly update` only sees releases that are not pre-releases, so it starts working with 1.0.0. Until then it answers "Only pre-releases are published" and changes nothing.
 
 ### Uninstall
 
