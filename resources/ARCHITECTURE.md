@@ -526,7 +526,7 @@ Portly may run as root. Assume a hostile local user controls process names, argu
 
 Failure always means refuse. Unknown is never treated as safe.
 
-**Limits:** secret masking is pattern-based and can miss unusual formats. Root and the OS are trusted. The ownership race and, without a pin, the PID race in section 10 remain.
+**Limits:** secret masking is pattern-based and can miss unusual formats. Root and the OS are trusted. The ownership race and, without a pin, the PID race in section 10 remain. `portly update` checks each download against `checksums.txt`, but not the signature on that file.
 
 ## 12. Output contract
 
@@ -652,3 +652,9 @@ Stopping is enabled on a platform only after its gate passes there. Until then s
 | 14 | Automatic SIGKILL | Never. Escalation only after `--force` |
 | 15 | Suspended processes | Resumed to stop, always disclosed |
 | 16 | macOS PID reuse race | Accepted and documented |
+
+Known limits:
+- A container without a container cgroup and with host networking looks like a native process.
+- Docker Desktop and Colima containers are reached through a forwarder recognized by name. A program of the same user can fake it, but that program could already use the engine.
+- Docker's `t=-1` handling is trusted for any engine reporting the Docker Engine component, without a minimum version.
+- Portly inside a container with host networking but its own PID namespace can't see host owners sharing a port through `SO_REUSEPORT`. The outcome is `unknown`, never success.
